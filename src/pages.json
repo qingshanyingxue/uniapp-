@@ -63,5 +63,35 @@
 				"selectedIconPath": "static/tabbar/mine-active.png"
 			}
 		]
+	},
+	"subPackages": [
+		{
+			"root": "subpkg-goods",
+			"pages": [
+				{ "path": "list/list", "style": { "navigationBarTitleText": "商品列表" } },
+				{ "path": "detail/detail", "style": { "navigationBarTitleText": "商品详情" } }
+			]
+		},
+		{
+			"root": "subpkg-user",
+			"pages": [
+				{ "path": "profile/profile", "style": { "navigationBarTitleText": "个人资料" } },
+				{ "path": "settings/settings", "style": { "navigationBarTitleText": "设置" } },
+				{ "path": "address/address", "style": { "navigationBarTitleText": "地址管理" } }
+			]
+		},
+		{
+			"root": "subpkg-activity",
+			"pages": [
+				{ "path": "coupon/coupon", "style": { "navigationBarTitleText": "优惠券" } },
+				{ "path": "sign/sign", "style": { "navigationBarTitleText": "每日签到" } }
+			]
+		}
+	],
+	"preloadRule": {
+		"pages/home/home": {
+			"network": "wifi",
+			"packages": ["subpkg-goods"]
+		}
 	}
 }

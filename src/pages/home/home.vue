@@ -163,6 +163,17 @@
     </BigCard>
 
     <view class="section-header">
+      <text class="section-title">分包模块</text>
+      <wd-tag round type="primary" size="small">3 个分包</wd-tag>
+    </view>
+
+    <view class="small-card-list">
+      <SmallCard title="商品模块" desc="列表/详情/规格选择" icon="goods" icon-color="#f5576c" @click="goSubPkg('/subpkg-goods/list/list')" />
+      <SmallCard title="用户模块" desc="资料/设置/地址管理" icon="person" icon-color="#667eea" @click="goSubPkg('/subpkg-user/profile/profile')" />
+      <SmallCard title="营销活动" desc="优惠券/每日签到" icon="coupon" icon-color="#43e97b" @click="goSubPkg('/subpkg-activity/coupon/coupon')" />
+    </view>
+
+    <view class="section-header">
       <text class="section-title">推荐内容</text>
       <wd-tag round type="success" size="small">热</wd-tag>
     </view>
@@ -257,6 +268,7 @@ const handleActionSheet = () => {
   })
 }
 const goDetail = (id) => { uni.navigateTo({ url: '/pages/index/index?id=' + id }) }
+const goSubPkg = (url) => { uni.navigateTo({ url }) }
 </script>
 
 <style lang="scss" scoped>

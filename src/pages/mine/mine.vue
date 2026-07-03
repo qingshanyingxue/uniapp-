@@ -1,7 +1,7 @@
 <template>
   <view class="container">
     <!-- 用户信息卡片 -->
-    <view class="user-card">
+    <view class="user-card" @click="goProfile">
       <view class="avatar-wrap">
         <wd-icon name="person" size="60px" color="#fff" />
       </view>
@@ -79,8 +79,24 @@ const onStatClick = (stat) => {
   showToast(`${stat.label}：${stat.value}`)
 }
 
+const goProfile = () => {
+  uni.navigateTo({ url: '/subpkg-user/profile/profile' })
+}
+
+// 菜单项对应的分包路由映射
+const menuRoutes = {
+  '收货地址': '/subpkg-user/address/address',
+  '优惠券': '/subpkg-activity/coupon/coupon',
+  '设置': '/subpkg-user/settings/settings',
+}
+
 const onMenuClick = (item) => {
-  showToast(`点击了：${item.label}`)
+  const url = menuRoutes[item.label]
+  if (url) {
+    uni.navigateTo({ url })
+  } else {
+    showToast(`${item.label}：开发中`)
+  }
 }
 
 const handleLogout = async () => {
