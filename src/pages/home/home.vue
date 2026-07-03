@@ -1,168 +1,288 @@
 <template>
   <view class="container">
-    <!-- 顶部搜索栏 -->
     <view class="header">
-      <wd-search placeholder="搜索内容" @search="onSearch" />
+      <wd-search placeholder="搜索组件" @search="onSearch" />
     </view>
 
-    <!-- 轮播图 -->
-    <swiper class="banner" indicator-dots autoplay circular>
-      <swiper-item v-for="item in banners" :key="item.id">
-        <view class="banner-item" :style="{ background: item.color }">
-          <text class="banner-text">{{ item.title }}</text>
-        </view>
-      </swiper-item>
-    </swiper>
-
-    <!-- 功能入口 -->
-    <view class="grid-menu">
-      <view class="grid-item" v-for="menu in menus" :key="menu.name" @click="handleMenuClick(menu)">
-        <view class="grid-icon" :style="{ background: menu.color }">{{ menu.icon }}</view>
-        <text class="grid-label">{{ menu.name }}</text>
+    <BigCard title="Toast 提示" icon="notification">
+      <view class="btn-row">
+        <wd-button size="small" @click="toast.success('操作成功')">成功</wd-button>
+        <wd-button size="small" type="error" @click="toast.error('操作失败')">失败</wd-button>
+        <wd-button size="small" type="warning" @click="toast.warning('请注意')">警告</wd-button>
+        <wd-button size="small" plain @click="toast.info('普通提示')">信息</wd-button>
+        <wd-button size="small" @click="handleLoading">Loading</wd-button>
       </view>
-    </view>
+    </BigCard>
 
-    <!-- 列表 -->
-    <view class="section">
-      <text class="section-title">推荐内容</text>
-      <view class="list">
-        <view class="list-item" v-for="item in listData" :key="item.id" @click="goDetail(item.id)">
-          <view class="list-info">
-            <text class="list-title">{{ item.title }}</text>
-            <text class="list-desc">{{ item.desc }}</text>
+    <BigCard title="数据概览" icon="chart-trending" tag="今日">
+      <view class="stat-grid">
+        <view class="stat-item" v-for="s in stats" :key="s.label">
+          <text class="stat-value" :style="{ color: s.color }">{{ s.value }}</text>
+          <text class="stat-label">{{ s.label }}</text>
+        </view>
+      </view>
+      <template #extra>
+        <wd-badge :value="3" />
+      </template>
+      <template #footer>
+        <view class="card-footer">
+          <text class="footer-text">更新于 {{ updateTime }}</text>
+          <wd-button size="small" plain @click="refreshData">刷新</wd-button>
+        </view>
+      </template>
+    </BigCard>
+
+    <BigCard title="通知卡片" icon="bell" clickable @click="toast.info('点击了通知卡片')">
+      <view class="notice-list">
+        <view class="notice-item" v-for="n in notices" :key="n.id">
+          <wd-badge :is-dot="!n.read" />
+          <view class="notice-content">
+            <text class="notice-title">{{ n.title }}</text>
+            <text class="notice-time">{{ n.time }}</text>
           </view>
-          <wd-icon name="arrow-right" size="16px" color="#999" />
         </view>
       </view>
+    </BigCard>
+
+    <view class="section-header">
+      <text class="section-title">功能入口</text>
+      <wd-tag round type="primary" size="small">4 项</wd-tag>
     </view>
+
+    <view class="small-card-list">
+      <SmallCard
+        v-for="item in features"
+        :key="item.title"
+        :title="item.title"
+        :desc="item.desc"
+        :icon="item.icon"
+        :icon-color="item.color"
+        @click="handleFeatureClick(item)"
+      />
+    </view>
+
+    <BigCard title="按钮组件" icon="apps">
+      <view class="demo-row">
+        <text class="demo-label">基础类型</text>
+        <view class="btn-row">
+          <wd-button size="small">默认</wd-button>
+          <wd-button size="small" type="primary">主要</wd-button>
+          <wd-button size="small" type="success">成功</wd-button>
+          <wd-button size="small" type="warning">警告</wd-button>
+          <wd-button size="small" type="error">危险</wd-button>
+        </view>
+      </view>
+      <view class="demo-row">
+        <text class="demo-label">朴素按钮</text>
+        <view class="btn-row">
+          <wd-button size="small" plain type="primary">主要</wd-button>
+          <wd-button size="small" plain type="success">成功</wd-button>
+          <wd-button size="small" plain type="warning">警告</wd-button>
+        </view>
+      </view>
+      <view class="demo-row">
+        <text class="demo-label">圆角 禁用</text>
+        <view class="btn-row">
+          <wd-button size="small" round type="primary">圆角</wd-button>
+          <wd-button size="small" disabled>禁用</wd-button>
+          <wd-button size="small" loading type="primary">加载中</wd-button>
+        </view>
+      </view>
+    </BigCard>
+
+    <BigCard title="标签 徽标" icon="bookmark">
+      <view class="demo-row">
+        <text class="demo-label">标签</text>
+        <view class="btn-row">
+          <wd-tag type="primary">主要</wd-tag>
+          <wd-tag type="success">成功</wd-tag>
+          <wd-tag type="warning">警告</wd-tag>
+          <wd-tag type="error">危险</wd-tag>
+          <wd-tag round type="primary">圆角</wd-tag>
+          <wd-tag mark type="primary">标记</wd-tag>
+        </view>
+      </view>
+      <view class="demo-row">
+        <text class="demo-label">徽标</text>
+        <view class="badge-row">
+          <wd-badge :value="5">
+            <wd-button size="small">消息</wd-button>
+          </wd-badge>
+          <wd-badge :value="99" :max="99">
+            <wd-button size="small">通知</wd-button>
+          </wd-badge>
+          <wd-badge is-dot>
+            <wd-button size="small">红点</wd-button>
+          </wd-badge>
+        </view>
+      </view>
+    </BigCard>
+
+    <BigCard title="Cell 单元格" icon="list">
+      <wd-cell-group border>
+        <wd-cell title="个人信息" value="张三" is-link @click="toast.info('个人信息')" />
+        <wd-cell title="手机号" value="138****8888" />
+        <wd-cell title="消息通知" is-link>
+          <template #icon>
+            <wd-badge :value="6">
+              <wd-icon name="notification" size="18px" />
+            </wd-badge>
+          </template>
+        </wd-cell>
+        <wd-cell title="深色模式">
+          <wd-switch v-model="darkMode" size="24px" @change="onDarkModeChange" />
+        </wd-cell>
+      </wd-cell-group>
+    </BigCard>
+
+    <BigCard title="进度 加载" icon="loading">
+      <view class="demo-row">
+        <text class="demo-label">进度条</text>
+        <wd-progress :percentage="progress" />
+        <view class="btn-row" style="margin-top: 16rpx;">
+          <wd-button size="small" @click="addProgress">+10%</wd-button>
+          <wd-button size="small" plain @click="subProgress">-10%</wd-button>
+          <wd-button size="small" type="primary" @click="progress = 0">重置</wd-button>
+        </view>
+      </view>
+      <view class="demo-row">
+        <text class="demo-label">加载动画</text>
+        <view class="loading-row">
+          <wd-loading type="outline" />
+          <wd-loading type="ring" color="#f5576c" />
+          <wd-loading type="circle" color="#667eea" />
+        </view>
+      </view>
+    </BigCard>
+
+    <BigCard title="弹窗 操作" icon="chat-dot-square">
+      <view class="btn-row">
+        <wd-button size="small" @click="handleConfirm">确认弹窗</wd-button>
+        <wd-button size="small" plain @click="handleActionSheet">操作菜单</wd-button>
+      </view>
+    </BigCard>
+
+    <view class="section-header">
+      <text class="section-title">推荐内容</text>
+      <wd-tag round type="success" size="small">热</wd-tag>
+    </view>
+
+    <view class="small-card-list">
+      <SmallCard
+        v-for="item in listData"
+        :key="item.id"
+        :title="item.title"
+        :desc="item.desc"
+        :icon="item.icon"
+        :icon-color="item.color"
+        @click="goDetail(item.id)"
+      >
+        <template #right>
+          <wd-tag size="small" :type="item.tagType">{{ item.tag }}</wd-tag>
+        </template>
+      </SmallCard>
+    </view>
+
+    <view style="height: 40rpx;" />
   </view>
 </template>
 
 <script setup>
-import { navigateTo, showToast } from '@/utils/index'
+// 简易 Toast 封装（基于 uni.showToast）
+const toast = {
+  success: (msg) => uni.showToast({ title: msg, icon: 'success' }),
+  error: (msg) => uni.showToast({ title: msg, icon: 'error' }),
+  info: (msg) => uni.showToast({ title: msg, icon: 'none' }),
+  warning: (msg) => uni.showToast({ title: msg, icon: 'none' }),
+  loading: (msg) => uni.showLoading({ title: msg }),
+  close: () => uni.hideLoading(),
+  show: (opts) => uni.showToast({ title: opts.msg, icon: 'none' }),
+}
 
-const banners = ref([
-  { id: 1, title: '欢迎使用 UniApp', color: 'linear-gradient(135deg, #667eea, #764ba2)' },
-  { id: 2, title: 'Vue3 + Setup 语法', color: 'linear-gradient(135deg, #f093fb, #f5576c)' },
-  { id: 3, title: 'wot-design-uni 组件库', color: 'linear-gradient(135deg, #4facfe, #00f2fe)' },
+const stats = ref([
+  { label: '访问量', value: '12.5k', color: '#667eea' },
+  { label: '新增用户', value: '368', color: '#f5576c' },
+  { label: '订单数', value: '89', color: '#43e97b' },
+  { label: '转化率', value: '6.2%', color: '#4facfe' },
 ])
-
-const menus = ref([
-  { name: '扫一扫', icon: '📷', color: '#4facfe' },
-  { name: '付款码', icon: '💳', color: '#f5576c' },
-  { name: '卡包', icon: '🎫', color: '#667eea' },
-  { name: '更多', icon: '⋯', color: '#43e97b' },
+const updateTime = ref('09:00')
+const notices = ref([
+  { id: 1, title: '系统升级通知', time: '10 分钟前', read: false },
+  { id: 2, title: '新订单提醒', time: '30 分钟前', read: false },
+  { id: 3, title: '周报已生成', time: '2 小时前', read: true },
 ])
-
+const features = ref([
+  { title: '扫一扫', desc: '扫描二维码', icon: 'scan', color: '#4facfe' },
+  { title: '收付款', desc: '二维码转账', icon: 'goods', color: '#f5576c' },
+  { title: '卡包', desc: '优惠券', icon: 'coupon', color: '#667eea' },
+  { title: '出行', desc: '公交地铁', icon: 'location', color: '#43e97b' },
+])
+const darkMode = ref(false)
+const progress = ref(40)
 const listData = ref([
-  { id: 1, title: 'UniApp 跨端开发', desc: '一套代码，多端运行' },
-  { id: 2, title: 'Composition API', desc: 'Vue3 setup 语法糖' },
-  { id: 3, title: 'wot-design-uni', desc: '高质量 UI 组件库' },
-  { id: 4, title: '工具方法封装', desc: 'request/navigate/storage 等' },
+  { id: 1, title: 'UniApp 跨端', desc: '一套代码多端运行', icon: 'link', color: '#667eea', tag: '推荐', tagType: 'primary' },
+  { id: 2, title: 'Composition API', desc: 'Vue3 setup', icon: 'check-circle', color: '#f5576c', tag: '热门', tagType: 'error' },
+  { id: 3, title: 'wot-design-uni', desc: '高质量UI', icon: 'star', color: '#4facfe', tag: '精选', tagType: 'warning' },
+  { id: 4, title: '工具封装', desc: 'request等', icon: 'setting', color: '#43e97b', tag: '实用', tagType: 'success' },
 ])
 
-const onSearch = (val) => {
-  showToast(`搜索：${val}`)
+const onSearch = (val) => { toast.info('搜索：' + val) }
+const handleLoading = () => {
+  toast.loading('加载中...')
+  setTimeout(function() { toast.close() }, 2000)
 }
-
-const handleMenuClick = (menu) => {
-  showToast(`点击了：${menu.name}`)
+const refreshData = () => {
+  var now = new Date()
+  updateTime.value = now.getHours() + ':' + now.getMinutes()
+  toast.success('已刷新')
 }
-
-const goDetail = (id) => {
-  navigateTo(`/pages/index/index?id=${id}`)
+const handleFeatureClick = (item) => { toast.show({ msg: '点击了' + item.title, iconName: 'success' }) }
+const onDarkModeChange = (val) => { toast.info('深色模式：' + (val ? '开' : '关')) }
+const addProgress = () => { if (progress.value < 100) progress.value += 10 }
+const subProgress = () => { if (progress.value > 0) progress.value -= 10 }
+const handleConfirm = () => {
+  uni.showModal({
+    title: '提示',
+    content: '确定执行该操作吗？',
+    success: function(res) {
+      if (res.confirm) toast.success('已确认')
+      else toast.info('已取消')
+    }
+  })
 }
+const handleActionSheet = () => {
+  uni.showActionSheet({
+    itemList: ['拍照', '从相册选择', '从文件中选择'],
+    success: function(res) { toast.info('选择了第 ' + (res.tapIndex + 1) + ' 项') }
+  })
+}
+const goDetail = (id) => { uni.navigateTo({ url: '/pages/index/index?id=' + id }) }
 </script>
 
 <style lang="scss" scoped>
-.container {
-  padding-bottom: 20rpx;
+.container { background: #f5f6fa; padding-bottom: 20rpx; }
+.header { padding: 20rpx 24rpx; }
+.stat-grid {
+  display: flex; justify-content: space-between;
+  .stat-item { text-align: center; flex: 1; }
+  .stat-value { font-size: 36rpx; font-weight: 700; display: block; }
+  .stat-label { font-size: 22rpx; color: #999; margin-top: 8rpx; display: block; }
 }
-
-.header {
-  padding: 20rpx 24rpx;
+.card-footer {
+  display: flex; align-items: center; justify-content: space-between;
+  .footer-text { font-size: 24rpx; color: #999; }
 }
-
-.banner {
-  height: 320rpx;
-  margin: 0 24rpx;
-  border-radius: 16rpx;
-  overflow: hidden;
-
-  .banner-item {
-    width: 100%;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 16rpx;
-  }
-
-  .banner-text {
-    color: #fff;
-    font-size: 36rpx;
-    font-weight: bold;
-  }
-}
-
-.grid-menu {
-  display: flex;
-  flex-wrap: wrap;
-  padding: 30rpx 24rpx;
-
-  .grid-item {
-    width: 25%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12rpx;
-  }
-
-  .grid-icon {
-    width: 90rpx;
-    height: 90rpx;
-    border-radius: 20rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 36rpx;
-  }
-
-  .grid-label {
-    font-size: 24rpx;
-    color: #333;
-  }
-}
-
-.section {
-  margin: 0 24rpx;
-
-  .section-title {
-    font-size: 32rpx;
-    font-weight: bold;
-    margin-bottom: 20rpx;
-    display: block;
-  }
-
-  .list-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 28rpx 0;
-    border-bottom: 1rpx solid #f0f0f0;
-  }
-
-  .list-title {
-    font-size: 30rpx;
-    color: #333;
-    display: block;
-  }
-
-  .list-desc {
-    font-size: 24rpx;
-    color: #999;
-    margin-top: 8rpx;
-    display: block;
-  }
-}
+.notice-list { display: flex; flex-direction: column; gap: 20rpx; }
+.notice-item { display: flex; align-items: center; gap: 16rpx; }
+.notice-content { flex: 1; display: flex; justify-content: space-between; }
+.notice-title { font-size: 28rpx; color: #333; }
+.notice-time { font-size: 22rpx; color: #bbb; }
+.section-header { display: flex; align-items: center; gap: 12rpx; padding: 24rpx 32rpx 0; }
+.section-title { font-size: 32rpx; font-weight: 600; color: #1a1a1a; }
+.small-card-list { padding: 16rpx 24rpx; display: flex; flex-direction: column; gap: 16rpx; }
+.demo-row { margin-bottom: 24rpx; &:last-child { margin-bottom: 0; } }
+.demo-label { font-size: 24rpx; color: #999; display: block; margin-bottom: 16rpx; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 16rpx; }
+.badge-row { display: flex; align-items: center; gap: 40rpx; }
+.loading-row { display: flex; align-items: center; gap: 40rpx; }
 </style>

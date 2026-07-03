@@ -297,6 +297,9 @@ export const deepClone = (obj) => {
 export { request, get, post, put, del, uploadFile, uploadFiles } from './request'
 
 // ============================================================
-//  重新导出 wot-design-uni 常用方法
+//  wot-design-uni 的 useToast 仅在 H5/App 端使用
+//  小程序端请使用 uni.showToast 原生 API
 // ============================================================
+// #ifdef H5 || APP-PLUS
 export { useToast } from 'wot-design-uni/components/wd-toast'
+// #endif

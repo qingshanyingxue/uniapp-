@@ -2,26 +2,16 @@ import { defineConfig } from 'vite'
 import uniModule from '@dcloudio/vite-plugin-uni'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
+import fs from 'fs'
+import path from 'path'
+import { fileURLToPath } from 'url'
 
 // CJS 互操作
 const uni = uniModule.default || uniModule
 
-/**
- * wot-design-uni 组件自动引入 Resolver
- */
-function WotDesignResolver() {
-  return {
-    type: 'component',
-    resolve: (name) => {
-      if (name.toLowerCase().startsWith('wd')) {
-        const kebab = name
-          .replace(/([a-z0-9])([A-Z])/g, '$1-$2')
-          .toLowerCase()
-        return { name: kebab, from: 'wot-design-uni' }
-      }
-    },
-  }
-}
+// 当前构建平台：mp-weixin | mp-alipay | h5 | app 等
+const platform = process.env.UNI_PLATFORM || 'h5'
+const isMp = platform.startsWith('mp-') // 是否小程序平台
 
 /**
  * uni-app 生命周期 & 常用 API 自动引入声明
@@ -44,21 +34,91 @@ const uniAppPreset = {
   ],
 }
 
-export default defineConfig({
-  plugins: [
-    uni(),
+// ============================================================
+//  插件配置：按平台分开处理
+// ============================================================
+
+const plugins = [uni()]
+
+// ---------- H5 / App 平台 ----------
+if (!isMp) {
+  plugins.push(
     AutoImport({
       imports: [
-        'vue',          // ref, reactive, computed, watch...
-        'vue-router',   // useRouter, useRoute...
-        uniAppPreset,   // uni-app 生命周期钩子
+        'vue',
+        'vue-router',
+        uniAppPreset,
       ],
       dts: 'src/auto-imports.d.ts',
     }),
     Components({
-      resolvers: [WotDesignResolver()],
-      dirs: ['src/components'], // 扫描本地组件目录
+      dirs: ['src/components'],
       dts: 'src/components.d.ts',
     }),
-  ],
+  )
+}
+
+// ---------- 小程序平台 ----------
+// 小程序端不使用 unplugin-vue-components（组件引入由 easycom 处理）
+// 仅使用 AutoImport 自动引入 Vue API 和 uni-app 生命周期
+if (isMp) {
+  plugins.push(
+    AutoImport({
+      imports: [
+        'vue',
+        uniAppPreset,
+      ],
+      dts: 'src/auto-imports.d.ts',
+    }),
+    mpStubComponentsPlugin(),
+  )
+}
+
+/**
+ * 补齐小程序端可能被缓存引用的 wot-design-uni 组件桩文件
+ * 解决微信开发者工具缓存旧路径报 ENOENT 的问题
+ */
+function mpStubComponentsPlugin() {
+  return {
+    name: 'mp-stub-components',
+    writeBundle() {
+      if (!isMp) return
+      const base = path.resolve('dist/dev/mp-weixin/node-modules/wot-design-uni/components')
+      const stubs = ['wd-overlay', 'wd-toast', 'wd-transition']
+      for (const comp of stubs) {
+        const dir = path.join(base, comp)
+        fs.mkdirSync(dir, { recursive: true })
+        const jsContent = 'Component({})'
+        const jsonContent = '{"component":true,"usingComponents":{}}'
+        if (!fs.existsSync(path.join(dir, comp + '.js'))) fs.writeFileSync(path.join(dir, comp + '.js'), jsContent)
+        if (!fs.existsSync(path.join(dir, comp + '.json'))) fs.writeFileSync(path.join(dir, comp + '.json'), jsonContent)
+        if (!fs.existsSync(path.join(dir, comp + '.wxml'))) fs.writeFileSync(path.join(dir, comp + '.wxml'), '')
+        if (!fs.existsSync(path.join(dir, comp + '.wxss'))) fs.writeFileSync(path.join(dir, comp + '.wxss'), '')
+      }
+    }
+  }
+}
+
+export default defineConfig({
+  plugins,
+
+  // 小程序平台专属配置
+  ...(isMp && {
+    build: {
+      // 小程序包体积优化
+      minify: false,       // 小程序端关闭压缩，便于调试
+      sourcemap: false,
+    },
+  }),
+
+  // H5 平台专属配置
+  ...(!isMp && {
+    server: {
+      port: 5173,
+      host: true,
+    },
+    build: {
+      sourcemap: true,
+    },
+  }),
 })

@@ -1,6 +1,7 @@
 <template>
-  <!-- 全局 Toast，所有页面共享 -->
+  <!-- #ifdef H5 || APP-PLUS -->
   <wd-toast />
+  <!-- #endif -->
 </template>
 
 <script setup>

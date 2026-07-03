@@ -25,7 +25,7 @@
         <view class="card" v-for="i in 4" :key="i">
           <view class="card-img" :style="{ background: colors[i - 1] }"></view>
           <view class="card-info">
-            <text class="card-title">{{ currentCategory?.name }} 项目 {{ i }}</text>
+            <text class="card-title">项目 {{ i }}</text>
             <text class="card-desc">这是一段描述文本</text>
           </view>
         </view>
@@ -61,6 +61,7 @@ const currentTags = computed(() => tagsMap[currentCategory.value?.name] || [])
 const onTabChange = ({ index }) => {
   activeTab.value = index
 }
+console.log("currentCategory",currentCategory);
 
 const onTagClick = (tag) => {
   showToast(`标签：${tag}`)
