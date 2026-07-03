@@ -42,7 +42,6 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
 import { showToast, showConfirm, setStorage, getStorage, removeStorage } from '@/utils/index'
 
 const userInfo = reactive({

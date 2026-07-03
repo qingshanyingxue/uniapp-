@@ -35,7 +35,6 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
 import { showToast } from '@/utils/index'
 
 const activeTab = ref(0)

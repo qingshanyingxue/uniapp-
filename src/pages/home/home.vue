@@ -39,7 +39,6 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
 import { navigateTo, showToast } from '@/utils/index'
 
 const banners = ref([
