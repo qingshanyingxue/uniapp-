@@ -124,6 +124,7 @@ export default defineConfig(({ mode }) => {
       server: {
         port: 5173,
         host: true,
+        open: true,  // 启动后自动打开浏览器
       },
       build: {
         sourcemap: true,

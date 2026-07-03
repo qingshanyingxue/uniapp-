@@ -4,6 +4,22 @@
       <wd-search placeholder="搜索组件" @search="onSearch" />
     </view>
 
+    <BigCard title="接口测试" icon="link" tag="Mock">
+      <view class="env-info">
+        <text class="env-label">当前环境</text>
+        <text class="env-value" :class="'env-' + currentEnv">{{ currentEnv }} ({{ apiBaseUrl }})</text>
+      </view>
+      <view class="btn-row" style="margin-top: 16rpx;">
+        <wd-button size="small" type="primary" @click="testApiEnv" :loading="loadingEnv">/api/env</wd-button>
+        <wd-button size="small" type="success" @click="testApiUser" :loading="loadingUser">/api/user</wd-button>
+        <wd-button size="small" type="warning" @click="testApiGoods" :loading="loadingGoods">/api/goods</wd-button>
+        <wd-button size="small" plain @click="testApiPost">POST测试</wd-button>
+      </view>
+      <view v-if="apiResult" class="api-result">
+        <text class="api-result-text">{{ apiResult }}</text>
+      </view>
+    </BigCard>
+
     <BigCard title="Toast 提示" icon="notification">
       <view class="btn-row">
         <wd-button size="small" @click="toast.success('操作成功')">成功</wd-button>
@@ -199,6 +215,60 @@
 </template>
 
 <script setup>
+import { get, post } from '@/utils/request'
+import { env } from '@/config/env'
+
+const currentEnv = env.appEnv
+const apiBaseUrl = env.apiBaseUrl
+
+// ---- 接口测试状态 ----
+const loadingEnv = ref(false)
+const loadingUser = ref(false)
+const loadingGoods = ref(false)
+const apiResult = ref('')
+
+const showResult = (data) => {
+  apiResult.value = JSON.stringify(data, null, 2)
+}
+
+const testApiEnv = async () => {
+  loadingEnv.value = true
+  try {
+    const data = await get('/api/env')
+    toast.success(`环境: ${data.env}`)
+    showResult(data)
+  } catch (e) { toast.error(e.message) }
+  loadingEnv.value = false
+}
+
+const testApiUser = async () => {
+  loadingUser.value = true
+  try {
+    const data = await get('/api/user/info')
+    toast.success(`用户: ${data.nickname}`)
+    showResult(data)
+  } catch (e) { toast.error(e.message) }
+  loadingUser.value = false
+}
+
+const testApiGoods = async () => {
+  loadingGoods.value = true
+  try {
+    const data = await get('/api/goods/list')
+    toast.success(`商品: ${data.total}个`)
+    showResult(data)
+  } catch (e) { toast.error(e.message) }
+  loadingGoods.value = false
+}
+
+const testApiPost = async () => {
+  try {
+    const data = await post('/api/test', { name: '测试数据', time: Date.now() })
+    toast.success('POST 成功')
+    showResult(data)
+  } catch (e) { toast.error(e.message) }
+}
+
 // 简易 Toast 封装（基于 uni.showToast）
 const toast = {
   success: (msg) => uni.showToast({ title: msg, icon: 'success' }),
@@ -297,4 +367,15 @@ const goSubPkg = (url) => { uni.navigateTo({ url }) }
 .btn-row { display: flex; flex-wrap: wrap; gap: 16rpx; }
 .badge-row { display: flex; align-items: center; gap: 40rpx; }
 .loading-row { display: flex; align-items: center; gap: 40rpx; }
+.env-info { display: flex; align-items: center; gap: 12rpx; flex-wrap: wrap; }
+.env-label { font-size: 24rpx; color: #999; }
+.env-value { font-size: 24rpx; font-weight: 600; word-break: break-all; }
+.env-value.env-development { color: #4facfe; }
+.env-value.env-staging { color: #f0a500; }
+.env-value.env-production { color: #43e97b; }
+.api-result {
+  margin-top: 16rpx; padding: 16rpx; background: #f8f9fa; border-radius: 12rpx;
+  max-height: 400rpx; overflow: auto;
+}
+.api-result-text { font-size: 22rpx; color: #666; white-space: pre-wrap; word-break: break-all; font-family: monospace; }
 </style>
