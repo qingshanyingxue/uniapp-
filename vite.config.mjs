@@ -57,6 +57,7 @@ export default defineConfig({
     }),
     Components({
       resolvers: [WotDesignResolver()],
+      dirs: ['src/components'], // 扫描本地组件目录
       dts: 'src/components.d.ts',
     }),
   ],

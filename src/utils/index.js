@@ -295,3 +295,8 @@ export const deepClone = (obj) => {
 //  重新导出 request 相关方法
 // ============================================================
 export { request, get, post, put, del, uploadFile, uploadFiles } from './request'
+
+// ============================================================
+//  重新导出 wot-design-uni 常用方法
+// ============================================================
+export { useToast } from 'wot-design-uni/components/wd-toast'

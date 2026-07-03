@@ -12,13 +12,17 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    BigCard: typeof import('./components/BigCard/BigCard.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SmallCard: typeof import('./components/SmallCard/SmallCard.vue')['default']
   }
 }
 
 // For TSX support
 declare global {
+  const BigCard: typeof import('./components/BigCard/BigCard.vue')['default']
   const RouterLink: typeof import('vue-router')['RouterLink']
   const RouterView: typeof import('vue-router')['RouterView']
+  const SmallCard: typeof import('./components/SmallCard/SmallCard.vue')['default']
 }
