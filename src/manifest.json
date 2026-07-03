@@ -1,7 +1,7 @@
 {
-    "name" : "",
-    "appid" : "",
-    "description" : "",
+    "name" : "uniapp-project",
+    "appid" : "__UNI__APP",
+    "description" : "UniApp + Vue3 + wot-design-uni 项目",
     "versionName" : "1.0.0",
     "versionCode" : "100",
     "transformPx" : false,
