@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import uniModule from '@dcloudio/vite-plugin-uni'
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
@@ -99,26 +99,35 @@ function mpStubComponentsPlugin() {
   }
 }
 
-export default defineConfig({
-  plugins,
+export default defineConfig(({ mode }) => {
+  // 加载 .env 文件中的环境变量（仅 VITE_ 前缀的变量会注入客户端）
+  const envVars = loadEnv(mode, process.cwd())
 
-  // 小程序平台专属配置
-  ...(isMp && {
-    build: {
-      // 小程序包体积优化
-      minify: false,       // 小程序端关闭压缩，便于调试
-      sourcemap: false,
-    },
-  }),
+  return {
+    plugins,
 
-  // H5 平台专属配置
-  ...(!isMp && {
-    server: {
-      port: 5173,
-      host: true,
+    // 通过 define 注入环境变量，小程序和 H5 均可通过 __ENV__ 读取
+    define: {
+      __ENV__: JSON.stringify(envVars),
     },
-    build: {
-      sourcemap: true,
-    },
-  }),
+
+    // 小程序平台专属配置
+    ...(isMp && {
+      build: {
+        minify: false,       // 小程序端关闭压缩，便于调试
+        sourcemap: false,
+      },
+    }),
+
+    // H5 平台专属配置
+    ...(!isMp && {
+      server: {
+        port: 5173,
+        host: true,
+      },
+      build: {
+        sourcemap: true,
+      },
+    }),
+  }
 })

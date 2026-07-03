@@ -5,8 +5,11 @@
 </template>
 
 <script setup>
+import { printEnv } from '@/config/env'
+
 onLaunch(() => {
   console.log('App Launch')
+  printEnv() // 开发环境下打印环境变量
 })
 
 onShow(() => {

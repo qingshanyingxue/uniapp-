@@ -2,12 +2,11 @@
  * uni.request 封装
  * 支持拦截器、自动携带 token、统一错误处理
  */
+import { env } from '@/config/env'
 
-// 默认基础地址，按需修改
-const BASE_URL = ''
-
-// 默认超时时间（ms）
-const TIMEOUT = 15000
+// 从环境变量读取基础地址和超时时间
+const BASE_URL = env.apiBaseUrl
+const TIMEOUT = env.requestTimeout
 
 /**
  * 请求拦截器 —— 在发送请求前对 config 做处理
