@@ -10,10 +10,10 @@
         <text class="env-value" :class="'env-' + currentEnv">{{ currentEnv }} ({{ apiBaseUrl }})</text>
       </view>
       <view class="btn-row" style="margin-top: 16rpx;">
-        <wd-button size="small" type="primary" @click="testApiEnv" :loading="loadingEnv">/api/env</wd-button>
-        <wd-button size="small" type="success" @click="testApiUser" :loading="loadingUser">/api/user</wd-button>
-        <wd-button size="small" type="warning" @click="testApiGoods" :loading="loadingGoods">/api/goods</wd-button>
-        <wd-button size="small" plain @click="testApiPost">POST测试</wd-button>
+        <wd-button size="small" type="primary" @tap="testApiEnv" :loading="loadingEnv">/api/env</wd-button>
+        <wd-button size="small" type="success" @tap="testApiUser" :loading="loadingUser">/api/user</wd-button>
+        <wd-button size="small" type="warning" @tap="testApiGoods" :loading="loadingGoods">/api/goods</wd-button>
+        <wd-button size="small" plain @tap="testApiPost">POST测试</wd-button>
       </view>
       <view v-if="apiResult" class="api-result">
         <text class="api-result-text">{{ apiResult }}</text>
@@ -22,11 +22,11 @@
 
     <BigCard title="Toast 提示" icon="notification">
       <view class="btn-row">
-        <wd-button size="small" @click="toast.success('操作成功')">成功</wd-button>
-        <wd-button size="small" type="error" @click="toast.error('操作失败')">失败</wd-button>
-        <wd-button size="small" type="warning" @click="toast.warning('请注意')">警告</wd-button>
-        <wd-button size="small" plain @click="toast.info('普通提示')">信息</wd-button>
-        <wd-button size="small" @click="handleLoading">Loading</wd-button>
+        <wd-button size="small" @tap="showToastSuccess">成功</wd-button>
+        <wd-button size="small" type="error" @tap="showToastError">失败</wd-button>
+        <wd-button size="small" type="warning" @tap="showToastWarning">警告</wd-button>
+        <wd-button size="small" plain @tap="showToastInfo">信息</wd-button>
+        <wd-button size="small" @tap="handleLoading">Loading</wd-button>
       </view>
     </BigCard>
 
@@ -43,12 +43,12 @@
       <template #footer>
         <view class="card-footer">
           <text class="footer-text">更新于 {{ updateTime }}</text>
-          <wd-button size="small" plain @click="refreshData">刷新</wd-button>
+          <wd-button size="small" plain @tap="refreshData">刷新</wd-button>
         </view>
       </template>
     </BigCard>
 
-    <BigCard title="通知卡片" icon="bell" clickable @click="toast.info('点击了通知卡片')">
+    <BigCard title="通知卡片" icon="bell" clickable @tap="handleNoticeClick">
       <view class="notice-list">
         <view class="notice-item" v-for="n in notices" :key="n.id">
           <wd-badge :is-dot="!n.read" />
@@ -73,7 +73,8 @@
         :desc="item.desc"
         :icon="item.icon"
         :icon-color="item.color"
-        @click="handleFeatureClick(item)"
+        :data-title="item.title"
+        @tap="handleFeatureClick"
       />
     </view>
 
@@ -136,7 +137,7 @@
 
     <BigCard title="Cell 单元格" icon="list">
       <wd-cell-group border>
-        <wd-cell title="个人信息" value="张三" is-link @click="toast.info('个人信息')" />
+        <wd-cell title="个人信息" value="张三" is-link @tap="handleUserInfoClick" />
         <wd-cell title="手机号" value="138****8888" />
         <wd-cell title="消息通知" is-link>
           <template #icon>
@@ -156,9 +157,9 @@
         <text class="demo-label">进度条</text>
         <wd-progress :percentage="progress" />
         <view class="btn-row" style="margin-top: 16rpx;">
-          <wd-button size="small" @click="addProgress">+10%</wd-button>
-          <wd-button size="small" plain @click="subProgress">-10%</wd-button>
-          <wd-button size="small" type="primary" @click="progress = 0">重置</wd-button>
+          <wd-button size="small" @tap="addProgress">+10%</wd-button>
+          <wd-button size="small" plain @tap="subProgress">-10%</wd-button>
+          <wd-button size="small" type="primary" @tap="resetProgress">重置</wd-button>
         </view>
       </view>
       <view class="demo-row">
@@ -173,8 +174,8 @@
 
     <BigCard title="弹窗 操作" icon="chat-dot-square">
       <view class="btn-row">
-        <wd-button size="small" @click="handleConfirm">确认弹窗</wd-button>
-        <wd-button size="small" plain @click="handleActionSheet">操作菜单</wd-button>
+        <wd-button size="small" @tap="handleConfirm">确认弹窗</wd-button>
+        <wd-button size="small" plain @tap="handleActionSheet">操作菜单</wd-button>
       </view>
     </BigCard>
 
@@ -184,9 +185,9 @@
     </view>
 
     <view class="small-card-list">
-      <SmallCard title="商品模块" desc="列表/详情/规格选择" icon="goods" icon-color="#f5576c" @click="goSubPkg('/subpkg-goods/list/list')" />
-      <SmallCard title="用户模块" desc="资料/设置/地址管理" icon="person" icon-color="#667eea" @click="goSubPkg('/subpkg-user/profile/profile')" />
-      <SmallCard title="营销活动" desc="优惠券/每日签到" icon="coupon" icon-color="#43e97b" @click="goSubPkg('/subpkg-activity/coupon/coupon')" />
+      <SmallCard title="商品模块" desc="列表/详情/规格选择" icon="goods" icon-color="#f5576c" @tap="goGoodsList" />
+      <SmallCard title="用户模块" desc="资料/设置/地址管理" icon="person" icon-color="#667eea" @tap="goUserProfile" />
+      <SmallCard title="营销活动" desc="优惠券/每日签到" icon="coupon" icon-color="#43e97b" @tap="goCoupon" />
     </view>
 
     <view class="section-header">
@@ -202,7 +203,8 @@
         :desc="item.desc"
         :icon="item.icon"
         :icon-color="item.color"
-        @click="goDetail(item.id)"
+        @tap="handleDetailClick"
+        :data-id="item.id"
       >
         <template #right>
           <wd-tag size="small" :type="item.tagType">{{ item.tag }}</wd-tag>
@@ -308,6 +310,20 @@ const listData = ref([
 ])
 
 const onSearch = (val) => { toast.info('搜索：' + val) }
+const showToastSuccess = () => { toast.success('操作成功') }
+const showToastError = () => { toast.error('操作失败') }
+const showToastWarning = () => { toast.warning('请注意') }
+const showToastInfo = () => { toast.info('普通提示') }
+const handleNoticeClick = () => { toast.info('点击了通知卡片') }
+const handleUserInfoClick = () => { toast.info('个人信息') }
+const resetProgress = () => { progress.value = 0 }
+const goGoodsList = () => { goSubPkg('/subpkg-goods/list/list') }
+const goUserProfile = () => { goSubPkg('/subpkg-user/profile/profile') }
+const goCoupon = () => { goSubPkg('/subpkg-activity/coupon/coupon') }
+const handleDetailClick = (e) => {
+  const id = e?.currentTarget?.dataset?.id || 1
+  goDetail(id)
+}
 const handleLoading = () => {
   toast.loading('加载中...')
   setTimeout(function() { toast.close() }, 2000)
@@ -317,7 +333,10 @@ const refreshData = () => {
   updateTime.value = now.getHours() + ':' + now.getMinutes()
   toast.success('已刷新')
 }
-const handleFeatureClick = (item) => { toast.show({ msg: '点击了' + item.title, iconName: 'success' }) }
+const handleFeatureClick = (e) => {
+  const title = e?.currentTarget?.dataset?.title || '功能'
+  toast.show({ msg: '点击了' + title, iconName: 'success' })
+}
 const onDarkModeChange = (val) => { toast.info('深色模式：' + (val ? '开' : '关')) }
 const addProgress = () => { if (progress.value < 100) progress.value += 10 }
 const subProgress = () => { if (progress.value > 0) progress.value -= 10 }

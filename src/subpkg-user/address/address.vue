@@ -13,12 +13,12 @@
             <wd-tag v-if="addr.isDefault" type="primary" size="small" round>默认</wd-tag>
           </view>
           <view class="addr-actions">
-            <wd-icon name="edit" size="20" color="#667eea" @click="editAddress(i)" />
-            <wd-icon name="delete" size="20" color="#f5576c" @click="deleteAddress(i)" />
+            <wd-icon name="edit" size="20" color="#667eea" :data-index="i" @tap="handleEditClick" />
+            <wd-icon name="delete" size="20" color="#f5576c" :data-index="i" @tap="handleDeleteClick" />
           </view>
         </view>
         <text class="addr-detail">{{ addr.province }}{{ addr.city }}{{ addr.district }}{{ addr.detail }}</text>
-        <view v-if="!addr.isDefault" class="addr-set-default" @click="setDefault(i)">
+        <view v-if="!addr.isDefault" class="addr-set-default" :data-index="i" @tap="handleSetDefaultClick">
           <wd-icon name="check-circle" size="16" color="#999" />
           <text>设为默认</text>
         </view>
@@ -34,7 +34,7 @@
 
     <!-- 添加按钮 -->
     <view class="add-btn">
-      <wd-button type="primary" block round @click="addAddress">
+      <wd-button type="primary" block round @tap="addAddress">
         <wd-icon name="add" size="18" color="#fff" /> 新增地址
       </wd-button>
     </view>
@@ -44,7 +44,7 @@
       <view class="editor">
         <view class="editor-header">
           <text class="editor-title">{{ editingIndex >= 0 ? '编辑地址' : '新增地址' }}</text>
-          <wd-icon name="close" size="22" @click="showEditor = false" />
+          <wd-icon name="close" size="22" @tap="closeEditor" />
         </view>
 
         <wd-cell-group border>
@@ -58,7 +58,7 @@
               <input class="cell-input" v-model="form.phone" type="number" placeholder="请输入手机号" maxlength="11" />
             </template>
           </wd-cell>
-          <wd-cell title="所在地区" :value="form.province + form.city + form.district || '请选择'" is-link @click="chooseRegion" />
+          <wd-cell title="所在地区" :value="form.province + form.city + form.district || '请选择'" is-link @tap="chooseRegion" />
           <wd-cell title="详细地址">
             <template #value>
               <input class="cell-input" v-model="form.detail" placeholder="街道、楼栋、门牌号等" />
@@ -72,7 +72,7 @@
         </wd-cell-group>
 
         <view class="editor-footer">
-          <wd-button type="primary" block round @click="saveAddress">保存地址</wd-button>
+          <wd-button type="primary" block round @tap="saveAddress">保存地址</wd-button>
         </view>
       </view>
     </wd-popup>
@@ -93,7 +93,22 @@ const addressList = ref([
   { id: 3, name: '王五', phone: '137****7777', province: '浙江省', city: '杭州市', district: '西湖区', detail: '文一西路xxx号', isDefault: false },
 ])
 
+const closeEditor = () => { showEditor.value = false }
+
 let nextId = 4
+
+const handleEditClick = (e) => {
+  const index = Number(e?.currentTarget?.dataset?.index || 0)
+  editAddress(index)
+}
+const handleDeleteClick = (e) => {
+  const index = Number(e?.currentTarget?.dataset?.index || 0)
+  deleteAddress(index)
+}
+const handleSetDefaultClick = (e) => {
+  const index = Number(e?.currentTarget?.dataset?.index || 0)
+  setDefault(index)
+}
 
 const addAddress = () => {
   editingIndex.value = -1

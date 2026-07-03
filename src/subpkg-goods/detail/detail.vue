@@ -30,7 +30,7 @@
     <!-- 规格选择 -->
     <view class="section">
       <wd-cell-group border>
-        <wd-cell title="已选" :value="selectedSpec" is-link @click="showSpecPicker = true" />
+        <wd-cell title="已选" :value="selectedSpec" is-link @tap="openSpecPicker" />
         <wd-cell title="配送" value="全国包邮 预计3-5天到达" />
         <wd-cell title="服务" value="7天无理由退货 · 正品保障" />
       </wd-cell-group>
@@ -56,7 +56,7 @@
     <view class="section">
       <view class="section-header">
         <text class="section-title">用户评价 ({{ reviews.length }})</text>
-        <wd-tag size="small" type="primary" plain @click="viewAllReviews">查看全部</wd-tag>
+        <wd-tag size="small" type="primary" plain @tap="viewAllReviews">查看全部</wd-tag>
       </view>
       <view class="review-list">
         <view class="review-item" v-for="r in reviews" :key="r.id">
@@ -72,7 +72,7 @@
     <!-- 底部操作栏 -->
     <view class="bottom-bar">
       <view class="bar-icons">
-        <view class="bar-icon-item" @click="toggleFavorite">
+        <view class="bar-icon-item" @tap="toggleFavorite">
           <wd-icon :name="isFavorite ? 'heart-fill' : 'heart'" size="22" :color="isFavorite ? '#f5576c' : '#999'" />
           <text class="bar-icon-text">收藏</text>
         </view>
@@ -82,8 +82,8 @@
         </view>
       </view>
       <view class="bar-buttons">
-        <wd-button type="warning" size="small" round @click="addToCart">加入购物车</wd-button>
-        <wd-button type="error" size="small" round @click="buyNow">立即购买</wd-button>
+        <wd-button type="warning" size="small" round @tap="addToCart">加入购物车</wd-button>
+        <wd-button type="error" size="small" round @tap="buyNow">立即购买</wd-button>
       </view>
     </view>
 
@@ -92,7 +92,7 @@
       <view class="spec-picker">
         <view class="spec-picker-header">
           <text class="spec-picker-title">选择规格</text>
-          <wd-icon name="close" size="20" @click="showSpecPicker = false" />
+          <wd-icon name="close" size="20" @tap="closeSpecPicker" />
         </view>
         <view class="spec-options">
           <view class="spec-group" v-for="group in specGroups" :key="group.name">
@@ -102,7 +102,9 @@
                 v-for="opt in group.options" :key="opt"
                 :type="selected[group.name] === opt ? 'primary' : 'default'"
                 round plain
-                @click="selectSpec(group.name, opt)"
+                :data-group="group.name"
+                :data-opt="opt"
+                @tap="handleSpecSelect"
               >{{ opt }}</wd-tag>
             </view>
           </view>
@@ -111,12 +113,12 @@
           <view class="spec-quantity">
             <text>数量</text>
             <view class="qty-control">
-              <wd-button size="small" plain @click="qty > 1 && qty--">-</wd-button>
+              <wd-button size="small" plain @tap="decreaseQty">-</wd-button>
               <text class="qty-num">{{ qty }}</text>
-              <wd-button size="small" plain @click="qty++">+</wd-button>
+              <wd-button size="small" plain @tap="increaseQty">+</wd-button>
             </view>
           </view>
-          <wd-button type="primary" block round @click="confirmSpec">确定</wd-button>
+          <wd-button type="primary" block round @tap="confirmSpec">确定</wd-button>
         </view>
       </view>
     </wd-popup>
@@ -166,6 +168,17 @@ const reviews = ref([
   { id: 2, user: '小红', time: '2024-06-12', content: '续航真的很强，充一次电能用三四天，推荐购买！' },
   { id: 3, user: '小李', time: '2024-06-10', content: '颜值高，连接稳定，性价比很高的一款耳机。' },
 ])
+
+const openSpecPicker = () => { showSpecPicker.value = true }
+const closeSpecPicker = () => { showSpecPicker.value = false }
+const decreaseQty = () => { if (qty.value > 1) qty.value-- }
+const increaseQty = () => { qty.value++ }
+
+const handleSpecSelect = (e) => {
+  const group = e?.currentTarget?.dataset?.group || ''
+  const opt = e?.currentTarget?.dataset?.opt || ''
+  selectSpec(group, opt)
+}
 
 const selectSpec = (group, opt) => { selected.value[group] = opt }
 const toggleFavorite = () => {

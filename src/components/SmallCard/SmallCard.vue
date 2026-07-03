@@ -1,5 +1,5 @@
 <template>
-  <view class="small-card" :class="{ 'is-clickable': clickable }" @click="handleClick">
+  <view class="small-card" :class="{ 'is-clickable': clickable }" @tap="handleClick">
     <view class="small-card__icon" v-if="icon">
       <wd-icon :name="icon" size="18px" :color="iconColor" />
     </view>

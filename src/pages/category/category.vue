@@ -13,7 +13,8 @@
             v-for="tag in currentTags"
             :key="tag"
             round
-            @click="onTagClick(tag)"
+            :data-tag="tag"
+            @tap="handleTagClick"
           >
             {{ tag }}
           </wd-tag>
@@ -63,7 +64,8 @@ const onTabChange = ({ index }) => {
 }
 console.log("currentCategory",currentCategory);
 
-const onTagClick = (tag) => {
+const handleTagClick = (e) => {
+  const tag = e?.currentTarget?.dataset?.tag || ''
   showToast(`标签：${tag}`)
 }
 </script>

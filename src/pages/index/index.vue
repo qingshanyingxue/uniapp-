@@ -5,7 +5,7 @@
       <text class="title">{{ title }}</text>
     </view>
     <!-- wot-design-uni 按钮示例 -->
-    <wd-button type="primary" @click="handleClick">Wot Design 按钮</wd-button>
+    <wd-button type="primary" @tap="handleClick">Wot Design 按钮</wd-button>
     <wd-button type="success">成功按钮</wd-button>
   </view>
 </template>

@@ -27,7 +27,7 @@
           <text class="coupon-scope">{{ c.scope }}</text>
           <text class="coupon-date">{{ c.startDate }} - {{ c.endDate }}</text>
           <view v-if="activeTab === 'available'" class="coupon-btn">
-            <wd-button size="small" type="primary" round @click="useCoupon(c)">立即使用</wd-button>
+            <wd-button size="small" type="primary" round @tap="handleUseCoupon" :data-name="c.name">立即使用</wd-button>
           </view>
           <view v-else class="coupon-status">
             <wd-tag :type="activeTab === 'used' ? 'default' : 'warning'" size="small" round plain>
@@ -42,13 +42,13 @@
     <view v-else class="empty">
       <wd-icon name="coupon" size="80" color="#ddd" />
       <text class="empty-text">{{ emptyText }}</text>
-      <wd-button v-if="activeTab === 'available'" size="small" plain @click="getCoupon">去领券</wd-button>
+      <wd-button v-if="activeTab === 'available'" size="small" plain @tap="getCoupon">去领券</wd-button>
     </view>
 
     <!-- 兑换优惠码 -->
     <view class="exchange-bar">
       <input class="exchange-input" v-model="exchangeCode" placeholder="输入优惠码兑换" />
-      <wd-button size="small" type="primary" @click="exchange">兑换</wd-button>
+      <wd-button size="small" type="primary" @tap="exchange">兑换</wd-button>
     </view>
   </view>
 </template>
@@ -80,7 +80,10 @@ const emptyText = computed(() => {
 })
 
 const onTabChange = ({ name }) => { activeTab.value = name }
-const useCoupon = (c) => { uni.showToast({ title: '已使用 ' + c.name, icon: 'none' }) }
+const handleUseCoupon = (e) => {
+  const name = e?.currentTarget?.dataset?.name || ''
+  uni.showToast({ title: '已使用 ' + name, icon: 'none' })
+}
 const getCoupon = () => { uni.showToast({ title: '前往领券中心', icon: 'none' }) }
 const exchange = () => {
   if (!exchangeCode.value) return uni.showToast({ title: '请输入优惠码', icon: 'none' })

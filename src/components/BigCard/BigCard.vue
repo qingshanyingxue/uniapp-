@@ -1,5 +1,5 @@
 <template>
-  <view class="big-card" :class="{ 'is-clickable': clickable }" @click="handleClick">
+  <view class="big-card" :class="{ 'is-clickable': clickable }" @tap="handleClick">
     <!-- 头部：图标 + 标题 + 右侧操作 -->
     <view class="big-card__header" v-if="icon || title || $slots.extra">
       <view class="big-card__header-left">

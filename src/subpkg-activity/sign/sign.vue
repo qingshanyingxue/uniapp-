@@ -10,7 +10,7 @@
         :type="hasSignedToday ? 'default' : 'primary'"
         round size="small"
         :disabled="hasSignedToday"
-        @click="signToday"
+        @tap="signToday"
       >{{ hasSignedToday ? '已签到' : '立即签到' }}</wd-button>
     </view>
 
@@ -74,7 +74,7 @@
         <wd-tag size="small" type="primary" plain>更多</wd-tag>
       </view>
       <view class="shop-grid">
-        <view class="shop-item" v-for="item in shopItems" :key="item.id" @click="redeemItem(item)">
+        <view class="shop-item" v-for="item in shopItems" :key="item.id" :data-name="item.name" :data-points="item.points" @tap="handleRedeemClick">
           <view class="shop-img">
             <wd-icon :name="item.icon" size="48" color="#667eea" />
           </view>
@@ -143,6 +143,12 @@ const signToday = () => {
   monthPoints.value += 10
   signedDays.push(today.getDate())
   uni.showToast({ title: '签到成功 +10积分', icon: 'success' })
+}
+
+const handleRedeemClick = (e) => {
+  const name = e?.currentTarget?.dataset?.name || ''
+  const points = Number(e?.currentTarget?.dataset?.points || 0)
+  redeemItem({ name, points })
 }
 
 const redeemItem = (item) => {

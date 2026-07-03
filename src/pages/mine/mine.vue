@@ -1,7 +1,7 @@
 <template>
   <view class="container">
     <!-- 用户信息卡片 -->
-    <view class="user-card" @click="goProfile">
+    <view class="user-card" @tap="goProfile">
       <view class="avatar-wrap">
         <wd-icon name="person" size="60px" color="#fff" />
       </view>
@@ -13,7 +13,7 @@
 
     <!-- 数据统计 -->
     <view class="stat-bar">
-      <view class="stat-item" v-for="stat in stats" :key="stat.label" @click="onStatClick(stat)">
+      <view class="stat-item" v-for="stat in stats" :key="stat.label" :data-label="stat.label" :data-value="stat.value" @tap="onStatClick">
         <text class="stat-num">{{ stat.value }}</text>
         <text class="stat-label">{{ stat.label }}</text>
       </view>
@@ -29,14 +29,15 @@
           :title="item.label"
           :icon="item.icon"
           is-link
-          @click="onMenuClick(item)"
+          @tap="onMenuClick"
+          :data-label="item.label"
         />
       </wd-cell-group>
     </view>
 
     <!-- 退出按钮 -->
     <view class="logout-wrap">
-      <wd-button block type="error" plain @click="handleLogout">退出登录</wd-button>
+      <wd-button block type="error" plain @tap="handleLogout">退出登录</wd-button>
     </view>
   </view>
 </template>
@@ -75,8 +76,10 @@ const menuGroups = ref([
   },
 ])
 
-const onStatClick = (stat) => {
-  showToast(`${stat.label}：${stat.value}`)
+const onStatClick = (e) => {
+  const label = e?.currentTarget?.dataset?.label || ''
+  const value = e?.currentTarget?.dataset?.value || ''
+  showToast(`${label}：${value}`)
 }
 
 const goProfile = () => {
@@ -90,12 +93,13 @@ const menuRoutes = {
   '设置': '/subpkg-user/settings/settings',
 }
 
-const onMenuClick = (item) => {
-  const url = menuRoutes[item.label]
+const onMenuClick = (e) => {
+  const label = e?.currentTarget?.dataset?.label || ''
+  const url = menuRoutes[label]
   if (url) {
     uni.navigateTo({ url })
   } else {
-    showToast(`${item.label}：开发中`)
+    showToast(`${label}：开发中`)
   }
 }
 

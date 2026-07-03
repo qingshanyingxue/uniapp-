@@ -2,7 +2,7 @@
   <view class="container">
     <!-- 头像区域 -->
     <view class="avatar-section">
-      <view class="avatar" @click="changeAvatar">
+      <view class="avatar" @tap="changeAvatar">
         <image :src="userInfo.avatar" mode="aspectFill" />
         <view class="avatar-edit">
           <wd-icon name="camera" size="16" color="#fff" />
@@ -15,14 +15,14 @@
     <view class="section">
       <view class="section-title">基本信息</view>
       <wd-cell-group border>
-        <wd-cell title="昵称" :value="userInfo.nickname" is-link @click="editField('nickname', '昵称')" />
-        <wd-cell title="性别" is-link @click="showGenderPicker = true">
+        <wd-cell title="昵称" :value="userInfo.nickname" is-link @tap="editNickname" />
+        <wd-cell title="性别" is-link @tap="openGenderPicker">
           <template #value>
             <wd-tag :type="userInfo.gender === '男' ? 'primary' : 'error'" size="small" round>{{ userInfo.gender }}</wd-tag>
           </template>
         </wd-cell>
-        <wd-cell title="生日" :value="userInfo.birthday" is-link @click="editField('birthday', '生日')" />
-        <wd-cell title="手机号" :value="userInfo.phone" is-link @click="editField('phone', '手机号')" />
+        <wd-cell title="生日" :value="userInfo.birthday" is-link @tap="editBirthday" />
+        <wd-cell title="手机号" :value="userInfo.phone" is-link @tap="editPhone" />
       </wd-cell-group>
     </view>
 
@@ -30,9 +30,9 @@
     <view class="section">
       <view class="section-title">详细资料</view>
       <wd-cell-group border>
-        <wd-cell title="邮箱" :value="userInfo.email || '未设置'" is-link @click="editField('email', '邮箱')" />
-        <wd-cell title="个性签名" :value="userInfo.bio || '未设置'" is-link @click="editField('bio', '个性签名')" />
-        <wd-cell title="所在城市" :value="userInfo.city || '未设置'" is-link @click="editField('city', '所在城市')" />
+        <wd-cell title="邮箱" :value="userInfo.email || '未设置'" is-link @tap="editEmail" />
+        <wd-cell title="个性签名" :value="userInfo.bio || '未设置'" is-link @tap="editBio" />
+        <wd-cell title="所在城市" :value="userInfo.city || '未设置'" is-link @tap="editCity" />
       </wd-cell-group>
     </view>
 
@@ -50,13 +50,13 @@
             <wd-tag type="success" size="small" round>已绑定</wd-tag>
           </template>
         </wd-cell>
-        <wd-cell title="修改密码" is-link @click="changePassword" />
+        <wd-cell title="修改密码" is-link @tap="changePassword" />
       </wd-cell-group>
     </view>
 
     <!-- 保存按钮 -->
     <view class="save-btn">
-      <wd-button type="primary" block round @click="saveProfile">保存修改</wd-button>
+      <wd-button type="primary" block round @tap="saveProfile">保存修改</wd-button>
     </view>
 
     <!-- 性别选择弹窗 -->
@@ -68,7 +68,8 @@
             v-for="g in ['男', '女', '保密']" :key="g"
             :type="userInfo.gender === g ? 'primary' : 'default'"
             round size="large" plain
-            @click="selectGender(g)"
+            :data-g="g"
+            @tap="handleGenderSelect"
           >{{ g }}</wd-tag>
         </view>
       </view>
@@ -102,6 +103,14 @@ const changeAvatar = () => {
   })
 }
 
+const openGenderPicker = () => { showGenderPicker.value = true }
+const editNickname = () => { editField('nickname', '昵称') }
+const editBirthday = () => { editField('birthday', '生日') }
+const editPhone = () => { editField('phone', '手机号') }
+const editEmail = () => { editField('email', '邮箱') }
+const editBio = () => { editField('bio', '个性签名') }
+const editCity = () => { editField('city', '所在城市') }
+
 const editField = (field, label) => {
   uni.showModal({
     title: '修改' + label,
@@ -114,6 +123,11 @@ const editField = (field, label) => {
       }
     }
   })
+}
+
+const handleGenderSelect = (e) => {
+  const g = e?.currentTarget?.dataset?.g || '男'
+  selectGender(g)
 }
 
 const selectGender = (g) => {

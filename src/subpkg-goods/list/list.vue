@@ -14,7 +14,7 @@
 
     <!-- 商品列表 -->
     <view class="goods-list">
-      <view class="goods-item" v-for="item in filteredList" :key="item.id" @click="goDetail(item.id)">
+      <view class="goods-item" v-for="item in filteredList" :key="item.id" :data-id="item.id" @tap="handleGoodsClick">
         <view class="goods-img">
           <image :src="item.img" mode="aspectFill" />
           <wd-tag v-if="item.tag" class="goods-tag" type="error" size="small">{{ item.tag }}</wd-tag>
@@ -87,6 +87,11 @@ const filteredList = computed(() => {
 const onSearch = (val) => { keyword.value = val }
 const onClear = () => { keyword.value = '' }
 const onTabChange = ({ name }) => { activeTab.value = name }
+
+const handleGoodsClick = (e) => {
+  const id = e?.currentTarget?.dataset?.id || 1
+  goDetail(id)
+}
 
 const goDetail = (id) => {
   uni.navigateTo({ url: '/subpkg-goods/detail/detail?id=' + id })
