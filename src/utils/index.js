@@ -290,3 +290,8 @@ export const sleep = (ms) => {
 export const deepClone = (obj) => {
   return JSON.parse(JSON.stringify(obj))
 }
+
+// ============================================================
+//  重新导出 request 相关方法
+// ============================================================
+export { request, get, post, put, del, uploadFile, uploadFiles } from './request'
