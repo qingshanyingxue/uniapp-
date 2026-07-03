@@ -12,6 +12,8 @@ const uni = uniModule.default || uniModule
 // 当前构建平台：mp-weixin | mp-alipay | h5 | app 等
 const platform = process.env.UNI_PLATFORM || 'h5'
 const isMp = platform.startsWith('mp-') // 是否小程序平台
+const isDev = process.env.NODE_ENV !== 'production' && process.env.UNI_OUTPUT_DIR?.includes('dev') !== false
+const distDir = isDev ? 'dist/dev/mp-weixin' : 'dist/build/mp-weixin'
 
 /**
  * uni-app 生命周期 & 常用 API 自动引入声明
@@ -83,7 +85,7 @@ function mpStubComponentsPlugin() {
     name: 'mp-stub-components',
     writeBundle() {
       if (!isMp) return
-      const base = path.resolve('dist/dev/mp-weixin/node-modules/wot-design-uni/components')
+      const base = path.resolve(distDir + '/node-modules/wot-design-uni/components')
       const stubs = ['wd-overlay', 'wd-toast', 'wd-transition']
       for (const comp of stubs) {
         const dir = path.join(base, comp)
