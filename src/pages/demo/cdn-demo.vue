@@ -89,6 +89,9 @@
         </view>
       </view>
     </view>
+
+    <!-- Toast 组件必须在 useToast provide 之后挂载 -->
+    <wd-toast />
   </view>
 </template>
 

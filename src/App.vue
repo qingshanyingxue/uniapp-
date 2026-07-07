@@ -1,7 +1,4 @@
 <template>
-  <!-- #ifdef H5 || APP-PLUS -->
-  <wd-toast />
-  <!-- #endif -->
 </template>
 
 <script setup>
