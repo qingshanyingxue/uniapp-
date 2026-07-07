@@ -66,7 +66,7 @@ export const cdnModules = [
     {
         name: 'axios',
         global: 'axios',
-        js: `${CDN_BASE}/axios@1.6.7/dist/esm/axios.min.js`,
+        js: `https://esm.sh/axios@1.6.7`,
         h5Only: true,
     },
 
@@ -76,7 +76,7 @@ export const cdnModules = [
     {
         name: 'dayjs',
         global: 'dayjs',
-        js: `${CDN_BASE}/dayjs@1.11.10/dayjs.min.js`,
+        js: `https://esm.sh/dayjs@1.11.10`,
         h5Only: true,
     },
 
