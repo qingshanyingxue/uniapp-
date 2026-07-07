@@ -5,6 +5,7 @@ import Components from 'unplugin-vue-components/vite'
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { cdnModules, getEnabledCDNModules, getExternalModules } from './cdn-config.js'
 
 // CJS 互操作
 const uni = uniModule.default || uniModule
@@ -77,6 +78,66 @@ if (isMp) {
 }
 
 /**
+ * CDN HTML 注入插件
+ * 在构建产出的 index.html 中自动插入 <script> / <link> 标签
+ */
+function cdnInjectPlugin(enabled, isMpPlatform) {
+  return {
+    name: 'cdn-inject',
+    enforce: 'post',
+    // 构建完成后生成 CDN 桩文件（如本地 stub）
+    writeBundle(outputOptions) {
+      if (!enabled || isMpPlatform) return
+      const outDir = outputOptions.dir || 'dist/build/h5'
+      for (const m of cdnModules) {
+        if (m.js && m.js.startsWith('/') && m.stub) {
+          const filePath = path.join(outDir, m.js)
+          fs.mkdirSync(path.dirname(filePath), { recursive: true })
+          fs.writeFileSync(filePath, m.stub, 'utf-8')
+        }
+      }
+    },
+    transformIndexHtml(html) {
+      if (!enabled || isMpPlatform) return html
+
+      const modules = getEnabledCDNModules(isMpPlatform)
+
+      // 无 CDN 模块时不注入
+      if (!modules.length) return html
+
+      // 注入 CSS
+      const cssLinks = modules
+        .filter((m) => m.css)
+        .map((m) => `    <link rel="stylesheet" href="${m.css}" />`)
+        .join('\n')
+
+      // 生成 import map（ESM 模块解析裸模块名）
+      const importMap = {
+        imports: Object.fromEntries(
+          modules.filter((m) => m.js).map((m) => [m.name, m.js]),
+        ),
+      }
+      const importMapScript = `    <script type="importmap">${JSON.stringify(importMap)}<\/script>`
+
+      if (cssLinks) {
+        html = html.replace('</head>', `${cssLinks}\n</head>`)
+      }
+
+      // import map 必须放在所有 <script type="module"> 之前
+      const moduleScriptMatch = html.match(/<script type="module"/)
+      if (moduleScriptMatch) {
+        const idx = html.indexOf(moduleScriptMatch[0])
+        html = html.slice(0, idx) + importMapScript + '\n    ' + html.slice(idx)
+      } else {
+        html = html.replace('</head>', `${importMapScript}\n</head>`)
+      }
+
+      return html
+    },
+  }
+}
+
+/**
  * 补齐小程序端可能被缓存引用的 wot-design-uni 组件桩文件
  * 解决微信开发者工具缓存旧路径报 ENOENT 的问题
  */
@@ -105,8 +166,17 @@ export default defineConfig(({ mode }) => {
   // 加载 .env 文件中的环境变量（仅 VITE_ 前缀的变量会注入客户端）
   const envVars = loadEnv(mode, process.cwd())
 
+  // CDN 开关：仅 H5 production 构建时生效
+  const cdnEnabled = envVars.VITE_CDN_ENABLED === 'true'
+  const externalModules = cdnEnabled && !isMp
+    ? getExternalModules(isMp)
+    : []
+
+  // 动态添加 CDN 注入插件
+  const allPlugins = [...plugins, cdnInjectPlugin(cdnEnabled, isMp)]
+
   return {
-    plugins,
+    plugins: allPlugins,
 
     // 通过 define 注入环境变量，小程序和 H5 均可通过 __ENV__ 读取
     define: {
@@ -130,6 +200,12 @@ export default defineConfig(({ mode }) => {
       },
       build: {
         sourcemap: true,
+        // CDN 外部化：将指定库排除在打包之外，通过 import map + CDN ESM 加载
+        rollupOptions: externalModules.length
+          ? {
+            external: externalModules,
+          }
+          : undefined,
       },
     }),
   }

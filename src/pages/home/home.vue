@@ -62,10 +62,17 @@
 
     <view class="section-header">
       <text class="section-title">功能入口</text>
-      <wd-tag round type="primary" size="small">4 项</wd-tag>
+      <wd-tag round type="primary" size="small">5 项</wd-tag>
     </view>
 
     <view class="small-card-list">
+      <SmallCard
+        title="CDN 演示"
+        desc="axios + dayjs + wot-design"
+        icon="link"
+        icon-color="#667eea"
+        @tap="goCdnDemo"
+      />
       <SmallCard
         v-for="item in features"
         :key="item.title"
@@ -320,6 +327,7 @@ const resetProgress = () => { progress.value = 0 }
 const goGoodsList = () => { goSubPkg('/subpkg-goods/list/list') }
 const goUserProfile = () => { goSubPkg('/subpkg-user/profile/profile') }
 const goCoupon = () => { goSubPkg('/subpkg-activity/coupon/coupon') }
+const goCdnDemo = () => { uni.navigateTo({ url: '/pages/demo/cdn-demo' }) }
 const handleDetailClick = (e) => {
   const id = e?.currentTarget?.dataset?.id || 1
   goDetail(id)
